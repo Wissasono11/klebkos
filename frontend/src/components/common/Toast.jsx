@@ -35,7 +35,9 @@ export const ToastContainer = () => {
               <p className="text-xs font-semibold">{toast.message}</p>
             </div>
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
+              aria-label="Tutup notifikasi"
               className="text-white/60 hover:text-white p-1"
             >
               <X className="w-3.5 h-3.5" />

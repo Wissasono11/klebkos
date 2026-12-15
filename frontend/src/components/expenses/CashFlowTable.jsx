@@ -142,30 +142,30 @@ export const CashFlowTable = () => {
           </p>
         </div>
 
-        {/* Action Buttons: 2-column equal grid on mobile, inline flex on desktop */}
-        <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleOpenAddIncome}
-            className="w-full sm:w-auto px-3 sm:px-4 py-2 text-xs font-bold rounded-xl sm:rounded-full bg-brand-surface-2 hover:bg-brand-surface text-brand-text-main border border-brand-border flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="flex-1 sm:flex-initial px-3 sm:px-4 py-2 text-xs font-bold rounded-xl sm:rounded-full bg-brand-surface-2 hover:bg-brand-surface text-brand-text-main border border-brand-border flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5 text-brand-text-muted shrink-0" strokeWidth={2.2} />
-            <span className="truncate">Catat Pemasukan</span>
+            <span>Catat Pemasukan</span>
           </button>
 
           <button
             type="button"
             onClick={handleOpenAddExpense}
-            className="w-full sm:w-auto px-3 sm:px-4 py-2 text-xs font-bold rounded-xl sm:rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+            className="flex-1 sm:flex-initial px-3 sm:px-4 py-2 text-xs font-bold rounded-xl sm:rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Catat Pengeluaran</span>
+            <span>Catat Pengeluaran</span>
           </button>
         </div>
       </div>
 
       {/* Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex flex-wrap items-center gap-1.5">
         {filterOptions.map((opt) => (
           <button
             key={opt.id}

@@ -32,8 +32,8 @@ export const createExpense = async (req, res, next) => {
   try {
     const { period_id, title, category = 'Operasional', amount, expense_date } = req.body;
 
-    if (!period_id || !title || amount === undefined) {
-      return res.status(400).json({ success: false, error: 'period_id, title, dan amount wajib diisi.' });
+    if (!period_id || !title || amount === undefined || Number(amount) <= 0 || Number.isNaN(Number(amount))) {
+      return res.status(400).json({ success: false, error: 'period_id, title, dan amount (> 0) wajib diisi.' });
     }
 
     if (!isSupabaseConfigured) {
@@ -65,7 +65,7 @@ export const createExpense = async (req, res, next) => {
 export const updateExpense = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { title, category, amount, expense_date, notes } = req.body;
+    const { title, category, amount, expense_date } = req.body;
 
     if (!isSupabaseConfigured) {
       return res.status(200).json({ success: true, message: 'Mock expense updated', data: req.body });
@@ -74,9 +74,14 @@ export const updateExpense = async (req, res, next) => {
     const updates = {};
     if (title !== undefined) updates.title = title.trim();
     if (category !== undefined) updates.category = category;
-    if (amount !== undefined) updates.amount = Number(amount);
+    if (amount !== undefined) {
+      const num = Number(amount);
+      if (Number.isNaN(num) || num <= 0) {
+        return res.status(400).json({ success: false, error: 'Nominal pengeluaran harus lebih dari 0.' });
+      }
+      updates.amount = num;
+    }
     if (expense_date !== undefined) updates.expense_date = expense_date;
-    if (notes !== undefined) updates.notes = notes;
 
     const { data, error } = await supabaseAdmin
       .from('expenses')

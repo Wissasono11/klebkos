@@ -66,10 +66,14 @@ export const TopHeader = () => {
     }
   };
 
+  const currentIndex = periods.findIndex((p) => p.id === currentPeriodId);
+  const isLatestPeriod = currentIndex <= 0;
+  const isOldestPeriod = currentIndex === -1 || currentIndex >= periods.length - 1;
+
   return (
     <header className="sticky top-0 z-30 bg-[#f9f8f5]/90 backdrop-blur-md border-b border-brand-border px-2.5 sm:px-4 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-4">
       {/* Left: Mobile Nav & Executive Period Switcher */}
-      <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
+      <div className="flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1">
         <button
           onClick={toggleSidebar}
           className="lg:hidden p-2 text-brand-text-main bg-white border border-brand-border rounded-xl shadow-2xs hover:bg-brand-surface-2 transition-colors cursor-pointer shrink-0"
@@ -79,26 +83,27 @@ export const TopHeader = () => {
         </button>
 
         {/* Executive Period Selector Group */}
-        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 sm:flex-initial">
           {/* Quick Prev Month Button */}
           <button
             type="button"
             onClick={goToPrevPeriod}
+            disabled={isOldestPeriod}
             title="Pindah ke bulan sebelumnya"
-            className="p-2 text-brand-text-muted hover:text-brand-text-main bg-white hover:bg-brand-surface-2 border border-brand-border rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
+            className="p-2 text-brand-text-muted hover:text-brand-text-main disabled:opacity-40 disabled:cursor-not-allowed bg-white hover:bg-brand-surface-2 border border-brand-border rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
 
           {/* Period Dropdown Select */}
-          <div className="relative min-w-[125px] sm:min-w-[215px]">
+          <div className="relative min-w-0 flex-1 sm:flex-initial sm:min-w-[215px]">
             <div className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center text-brand-primary">
               <Calendar className="w-3.5 h-3.5" strokeWidth={2.2} />
             </div>
             <select
               value={currentPeriodId || ''}
               onChange={(e) => setCurrentPeriodId(e.target.value)}
-              className="w-full appearance-none bg-white border border-brand-border text-brand-text-main text-xs font-bold rounded-xl pl-8 sm:pl-9 pr-6 sm:pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 shadow-2xs cursor-pointer hover:border-brand-border-strong transition-colors truncate"
+              className="w-full appearance-none [&::-ms-expand]:hidden bg-white border border-brand-border text-brand-text-main text-xs font-bold rounded-xl pl-7 sm:pl-9 pr-6 sm:pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 shadow-2xs cursor-pointer hover:border-brand-border-strong transition-colors truncate"
             >
               {periods.length === 0 ? (
                 <option value="">Memuat periode...</option>
@@ -124,8 +129,9 @@ export const TopHeader = () => {
           <button
             type="button"
             onClick={goToNextPeriod}
+            disabled={isLatestPeriod}
             title="Pindah ke bulan berikutnya"
-            className="p-2 text-brand-text-muted hover:text-brand-text-main bg-white hover:bg-brand-surface-2 border border-brand-border rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
+            className="p-2 text-brand-text-muted hover:text-brand-text-main disabled:opacity-40 disabled:cursor-not-allowed bg-white hover:bg-brand-surface-2 border border-brand-border rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -135,10 +141,10 @@ export const TopHeader = () => {
             type="button"
             onClick={() => setIsAddPeriodModalOpen(true)}
             title="Buka atau buat periode kas bulan baru"
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold text-brand-text-main hover:text-brand-primary bg-white hover:bg-brand-surface-2 border border-brand-border hover:border-brand-primary/30 rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-2 text-xs font-bold text-brand-text-main hover:text-brand-primary bg-white hover:bg-brand-surface-2 border border-brand-border hover:border-brand-primary/30 rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
           >
             <Moon className="w-3.5 h-3.5 text-brand-primary shrink-0" strokeWidth={2.2} />
-            <span className="inline">Bulan</span>
+            <span className="hidden sm:inline">Bulan</span>
           </button>
 
           {/* Delete Period Button */}
@@ -147,7 +153,8 @@ export const TopHeader = () => {
               type="button"
               onClick={handleDeletePeriod}
               title={`Hapus periode ${currentPeriod?.period_name}`}
-              className="p-2 text-brand-text-muted hover:text-rose-600 bg-white hover:bg-rose-50 border border-brand-border hover:border-rose-200 rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
+              aria-label={`Hapus periode ${currentPeriod?.period_name}`}
+              className="hidden sm:flex p-2 text-brand-text-muted hover:text-rose-600 bg-white hover:bg-rose-50 border border-brand-border hover:border-rose-200 rounded-xl transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -156,12 +163,13 @@ export const TopHeader = () => {
       </div>
 
       {/* Right: Action Command Group with GSAP micro-interactions */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {/* Copy WA Recap Broadcast Button */}
         <button
           onClick={handleOpenWARekap}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer active:scale-95 bg-[#134e38] hover:bg-[#186045] text-white border border-[#1b6b4d]"
+          className="flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer active:scale-95 bg-[#134e38] hover:bg-[#186045] text-white border border-[#1b6b4d] shrink-0"
           title="Buka preview template rekap WhatsApp"
+          aria-label="Salin Rekap WA"
         >
           <Share2 className="w-3.5 h-3.5 text-emerald-200 shrink-0" strokeWidth={2} />
           <span className="hidden sm:inline">Salin Rekap WA</span>

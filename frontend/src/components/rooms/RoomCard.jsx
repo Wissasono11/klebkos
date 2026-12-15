@@ -94,8 +94,8 @@ export const RoomCard = ({ room }) => {
     >
       {/* 1. Header: Room Number, Status Badge, Quick Check Toggle, and Menu */}
       <div>
-        <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-brand-border/60 gap-2 min-w-0">
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+        <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-brand-border/60 gap-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-nowrap">
             <span className="font-extrabold text-base font-num text-brand-text-main tracking-tight shrink-0">
               {room.room_number}
             </span>
@@ -169,10 +169,10 @@ export const RoomCard = ({ room }) => {
               type="button"
               onClick={handleAdvanceClick}
               title="Pelunasan Multi-Bulan / Bayar Dimuka"
-              className="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-brand-surface-2 hover:bg-brand-surface text-brand-text-main border border-brand-border flex items-center justify-center gap-1.5 transition-all whitespace-nowrap active:scale-[0.98]"
+              className="flex-1 min-w-0 py-1.5 px-2 rounded-xl text-[11px] font-bold bg-brand-surface-2 hover:bg-brand-surface text-brand-text-main border border-brand-border flex items-center justify-center gap-1 transition-all whitespace-nowrap active:scale-[0.98]"
             >
               <CalendarDays className="w-3.5 h-3.5 text-brand-primary shrink-0" strokeWidth={2} />
-              <span>Bayar Dimuka</span>
+              <span className="truncate">Bayar Dimuka</span>
             </button>
 
             {/* WA Remind Button (If unpaid) */}
@@ -182,7 +182,7 @@ export const RoomCard = ({ room }) => {
                 target="_blank"
                 rel="noreferrer"
                 title="Kirim pengingat tagihan via WhatsApp"
-                className="py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-300/80 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap active:scale-[0.98]"
+                className="shrink-0 py-1.5 px-2 rounded-xl text-[11px] font-bold bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-300/80 flex items-center justify-center gap-1 transition-all whitespace-nowrap active:scale-[0.98]"
               >
                 <MessageCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
                 <span>Tagih WA</span>

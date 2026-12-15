@@ -173,7 +173,7 @@ export const HistoryPage = () => {
       </div>
 
       {/* Period Timeline Pills */}
-      <div className="history-section bg-white border border-brand-border rounded-bento p-4 shadow-sm flex items-center gap-2 overflow-x-auto">
+      <div className="history-section bg-white border border-brand-border rounded-bento p-4 shadow-sm flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-brand-text-muted px-2 flex items-center gap-1.5">
           <Calendar className="w-4 h-4 text-brand-primary" />
           <span>Periode:</span>
@@ -207,8 +207,8 @@ export const HistoryPage = () => {
               Status Buku: {currentPeriod?.is_closed ? 'Telah Ditutup' : 'Berjalan (Open)'}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-extrabold font-num text-brand-primary bg-brand-primary-subtle px-3 py-1 rounded-full">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs font-extrabold font-num text-brand-primary bg-brand-primary-subtle px-3 py-1 rounded-full whitespace-nowrap">
               KlebKos v5.0
             </span>
             {periods.length > 1 && (
@@ -275,7 +275,8 @@ export const HistoryPage = () => {
             Catatan Pelunasan Periode {currentPeriod?.period_name}
           </h4>
           <p className="text-xs text-brand-text-muted leading-relaxed">
-            Dari total {activeRooms.length} kamar kos pada {activeFloors.length} lantai aktif ({activeFloors.map((f) => `Lt. ${f}`).join(', ')}), terdapat{' '}
+            Dari total {activeRooms.length} kamar ({activeRooms.filter((r) => r.is_occupied).length} kamar terisi,{' '}
+            {activeRooms.filter((r) => !r.is_occupied).length} kamar kosong) pada {activeFloors.length} lantai aktif ({activeFloors.map((f) => `Lt. ${f}`).join(', ')}), terdapat{' '}
             <strong className="text-emerald-700 font-extrabold">
               {activePayments.filter((p) => p.is_paid).length} kamar lunas
             </strong>

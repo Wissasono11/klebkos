@@ -192,7 +192,7 @@ export const AddPeriodModal = () => {
         <div className="p-3 bg-brand-surface-2 rounded-xl border border-brand-border text-[11px] text-brand-text-muted flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
           <span>
-            Sistem akan secara otomatis membuat kartu tagihan kas untuk seluruh 28 kamar kos pada periode baru ini.
+            Sistem akan otomatis membuat kartu tagihan kas untuk seluruh kamar kos pada periode baru ini.
           </span>
         </div>
 

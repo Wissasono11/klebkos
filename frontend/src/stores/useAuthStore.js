@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useUIStore } from './useUIStore';
+import { supabase, isSupabaseConfigured } from '../services/supabase';
 
 export const SESSION_STORAGE_KEY = 'kaskos_auth_session';
 
@@ -26,6 +27,12 @@ const getStoredSession = () => {
       return null;
     }
 
+    if (!session.token || session.token === 'demo-bendahara-token') {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      localStorage.removeItem('supabase_access_token');
+      return null;
+    }
+
     // Perbarui waktu akses terakhir (sliding expiration)
     session.lastAccessedAt = now;
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
@@ -36,7 +43,7 @@ const getStoredSession = () => {
         email: 'bendahara@klebengan.id',
       },
       role: session.role || 'treasurer',
-      token: session.token || 'demo-bendahara-token',
+      token: session.token,
       loginTime: session.loginTime || now,
       lastAccessedAt: now
     };
@@ -121,11 +128,30 @@ export const useAuthStore = create((set, get) => ({
       };
     }
 
-    const userObj = {
-      name: cleanEmail.toLowerCase().includes('bendahara') ? 'Bendahara KlebKos' : 'Pengelola Kos',
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        success: false,
+        error: 'Konfigurasi autentikasi Supabase belum tersedia.'
+      };
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
+      password: cleanPass
+    });
+
+    if (error || !data?.session?.access_token) {
+      return {
+        success: false,
+        error: error?.message || 'Email atau kata sandi tidak valid.'
+      };
+    }
+
+    const userObj = {
+      name: data.user?.user_metadata?.full_name || (cleanEmail.toLowerCase().includes('bendahara') ? 'Bendahara KlebKos' : 'Pengelola Kos'),
+      email: data.user?.email || cleanEmail,
     };
-    const token = 'demo-bendahara-token';
+    const token = data.session.access_token;
     const now = Date.now();
 
     const sessionData = {
@@ -158,7 +184,9 @@ export const useAuthStore = create((set, get) => ({
   },
 
   logout: (isExpired = false) => {
+    const expiredFlag = isExpired === true;
     try {
+      supabase?.auth.signOut().catch(() => {});
       localStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem('supabase_access_token');
     } catch (_) {}
@@ -167,44 +195,11 @@ export const useAuthStore = create((set, get) => ({
       isLoggedIn: false,
       role: 'guest',
       user: null,
-      sessionExpiredNotice: isExpired
+      sessionExpiredNotice: expiredFlag
     });
 
     try {
       useUIStore.getState().setActiveTab('login');
     } catch (_) {}
-  },
-
-  toggleRole: () => {
-    set((state) => {
-      const willBeLoggedIn = !state.isLoggedIn;
-      const now = Date.now();
-      if (!willBeLoggedIn) {
-        try {
-          localStorage.removeItem(SESSION_STORAGE_KEY);
-          localStorage.removeItem('supabase_access_token');
-          useUIStore.getState().setActiveTab('login');
-        } catch (_) {}
-      } else {
-        try {
-          localStorage.setItem(
-            SESSION_STORAGE_KEY,
-            JSON.stringify({
-              user: { name: 'Bendahara KlebKos', email: 'bendahara@klebengan.id' },
-              role: 'treasurer',
-              token: 'demo-bendahara-token',
-              loginTime: now,
-              lastAccessedAt: now
-            })
-          );
-        } catch (_) {}
-      }
-      return {
-        isLoggedIn: willBeLoggedIn,
-        role: willBeLoggedIn ? 'treasurer' : 'guest',
-        user: willBeLoggedIn ? { name: 'Bendahara KlebKos', email: 'bendahara@klebengan.id' } : null,
-        _lastTouch: now
-      };
-    });
   }
 }));

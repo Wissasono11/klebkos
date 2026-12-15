@@ -163,11 +163,26 @@ export const submitProof = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'roomId, periodId, dan proofUrl wajib diisi.' });
     }
 
+    if (!/^https:\/\/.+/i.test(proofUrl)) {
+      return res.status(400).json({ success: false, error: 'proofUrl harus berupa URL HTTPS yang valid.' });
+    }
+
     if (!isSupabaseConfigured) {
       return res.status(200).json({ success: true, message: 'Mock bukti transfer diterima' });
     }
 
-    const months = Number(numberOfMonths) || 1;
+    const { data: existingPayment } = await supabaseAdmin
+      .from('payments')
+      .select('is_paid')
+      .eq('period_id', periodId)
+      .eq('room_id', roomId)
+      .maybeSingle();
+
+    if (existingPayment?.is_paid) {
+      return res.status(409).json({ success: false, error: 'Tagihan kamar pada periode ini sudah lunas.' });
+    }
+
+    const months = Math.max(1, Math.min(parseInt(numberOfMonths, 10) || 1, 12));
     const amount = months * 50000;
 
     const { data, error } = await supabaseAdmin

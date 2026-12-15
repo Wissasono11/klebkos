@@ -90,44 +90,38 @@ export const createIncome = async (req, res, next) => {
   try {
     const { period_id, title, category = 'Iuran Manual', amount, income_date, notes } = req.body;
 
-    if (!period_id || !title || amount === undefined) {
+    if (!period_id || !title || amount === undefined || Number(amount) <= 0 || Number.isNaN(Number(amount))) {
       return res.status(400).json({
         success: false,
-        error: 'period_id, title, dan amount wajib diisi.'
+        error: 'period_id, title, dan amount (> 0) wajib diisi.'
       });
     }
 
     // Prioritas 1: Simpan ke Supabase Database (Tabel 'incomes')
     if (isSupabaseConfigured && supabaseAdmin) {
-      try {
-        const { data, error } = await supabaseAdmin
-          .from('incomes')
-          .insert({
-            period_id,
-            title: title.trim(),
-            category: category || 'Iuran Manual',
-            amount: Number(amount) || 0,
-            income_date: income_date || new Date().toISOString().split('T')[0],
-            notes: notes || '',
-            created_by: (req.user?.id && req.user.id.length === 36) ? req.user.id : null
-          })
-          .select()
-          .single();
+      const { data, error } = await supabaseAdmin
+        .from('incomes')
+        .insert({
+          period_id,
+          title: title.trim(),
+          category: category || 'Iuran Manual',
+          amount: Number(amount),
+          income_date: income_date || new Date().toISOString().split('T')[0],
+          notes: notes || '',
+          created_by: (req.user?.id && req.user.id.length === 36) ? req.user.id : null
+        })
+        .select()
+        .single();
 
-        if (!error && data) {
-          // Sinkronkan ke memory/lokal
-          const list = readIncomes();
-          list.unshift(data);
-          writeIncomes(list);
+      if (!error && data) {
+        const list = readIncomes();
+        list.unshift(data);
+        writeIncomes(list);
+        return res.status(201).json({ success: true, data });
+      }
 
-          return res.status(201).json({ success: true, data });
-        }
-
-        if (error && error.code !== 'PGRST205') {
-          console.warn('⚠️ Supabase createIncome error:', error.message);
-        }
-      } catch (dbErr) {
-        console.warn('⚠️ Gagal insert database Supabase incomes, fallback lokal:', dbErr.message);
+      if (error && error.code !== 'PGRST205') {
+        throw error;
       }
     }
 
@@ -161,26 +155,31 @@ export const updateIncome = async (req, res, next) => {
 
     // Prioritas 1: Update di Supabase Database
     if (isSupabaseConfigured && supabaseAdmin) {
-      try {
-        const updates = {};
-        if (title !== undefined) updates.title = title.trim();
-        if (category !== undefined) updates.category = category;
-        if (amount !== undefined) updates.amount = Number(amount);
-        if (income_date !== undefined) updates.income_date = income_date;
-        if (notes !== undefined) updates.notes = notes;
-
-        const { data, error } = await supabaseAdmin
-          .from('incomes')
-          .update(updates)
-          .eq('id', id)
-          .select()
-          .single();
-
-        if (!error && data) {
-          return res.status(200).json({ success: true, data });
+      const updates = {};
+      if (title !== undefined) updates.title = title.trim();
+      if (category !== undefined) updates.category = category;
+      if (amount !== undefined) {
+        const num = Number(amount);
+        if (Number.isNaN(num) || num <= 0) {
+          return res.status(400).json({ success: false, error: 'Nominal pemasukan harus lebih dari 0.' });
         }
-      } catch (dbErr) {
-        console.warn('⚠️ Supabase updateIncome db error:', dbErr.message);
+        updates.amount = num;
+      }
+      if (income_date !== undefined) updates.income_date = income_date;
+      if (notes !== undefined) updates.notes = notes;
+
+      const { data, error } = await supabaseAdmin
+        .from('incomes')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (!error && data) {
+        return res.status(200).json({ success: true, data });
+      }
+      if (error && error.code !== 'PGRST205') {
+        throw error;
       }
     }
 

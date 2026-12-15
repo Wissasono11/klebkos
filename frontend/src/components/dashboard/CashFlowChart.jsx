@@ -12,6 +12,7 @@ gsap.registerPlugin(useGSAP);
 export const CashFlowChart = () => {
   const [selectedRange, setSelectedRange] = useState('bulan_ini');
   const [hoveredBar, setHoveredBar] = useState(null);
+  const [showHelp, setShowHelp] = useState(false);
   const chartSvgRef = useRef(null);
 
   const rooms = useRoomStore((state) => state.rooms);
@@ -148,12 +149,15 @@ export const CashFlowChart = () => {
             </h3>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 relative">
             <div className="relative">
               <select
                 value={selectedRange}
-                onChange={(e) => setSelectedRange(e.target.value)}
-                className="appearance-none bg-brand-surface-2 border border-brand-border text-brand-text-main text-xs font-bold rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer hover:bg-brand-surface transition-colors"
+                onChange={(e) => {
+                  setHoveredBar(null);
+                  setSelectedRange(e.target.value);
+                }}
+                className="appearance-none [&::-ms-expand]:hidden bg-brand-surface-2 border border-brand-border text-brand-text-main text-xs font-bold rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer hover:bg-brand-surface transition-colors"
               >
                 <option value="bulan_ini">Bulan Ini</option>
                 <option value="6bln">6 Bulan Terakhir</option>
@@ -163,11 +167,20 @@ export const CashFlowChart = () => {
 
             <button
               type="button"
+              onClick={() => setShowHelp((prev) => !prev)}
+              onBlur={() => setShowHelp(false)}
               title="Grafik riwayat penerimaan kas kos"
-              className="p-1.5 rounded-full text-brand-text-muted hover:text-brand-text-main hover:bg-brand-surface-2 transition-colors"
+              aria-label="Informasi grafik penerimaan kas"
+              className="p-1.5 rounded-full text-brand-text-muted hover:text-brand-text-main hover:bg-brand-surface-2 transition-colors cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" strokeWidth={1.8} />
             </button>
+
+            {showHelp && (
+              <div className="absolute right-0 top-9 z-40 w-60 p-2.5 bg-[#1e1d1b] text-white text-[11px] rounded-xl shadow-xl border border-white/10 leading-relaxed">
+                Menampilkan realisasi iuran kamar yang telah lunas per hari (Bulan Ini) atau per periode (6 Bulan Terakhir).
+              </div>
+            )}
           </div>
         </div>
 
@@ -253,14 +266,14 @@ export const CashFlowChart = () => {
             ))}
 
             {/* Bars Flex Row */}
-            <div className="relative z-10 flex items-end justify-between h-full gap-1.5 sm:gap-4 px-1 sm:px-3">
+            <div key={`bars-${selectedRange}`} className="relative z-10 flex items-end justify-between h-full gap-1.5 sm:gap-4 px-1 sm:px-3">
               {currentDataset.map((item, idx) => {
                 const heightPct = item.amount > 0 ? Math.max(6, (item.amount / maxVal) * 100) : 2.5;
                 const isHovered = hoveredBar?.index === idx;
 
                 return (
                   <div
-                    key={item.label}
+                    key={`${selectedRange}-${item.label}-${idx}`}
                     className="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer"
                     onMouseEnter={() =>
                       setHoveredBar({
@@ -303,12 +316,12 @@ export const CashFlowChart = () => {
         {/* X-Axis Labels Row: Crisp Inter font, zero squishing */}
         <div className="flex gap-1.5 sm:gap-3 items-center mt-2.5">
           <div className="w-8 sm:w-16 shrink-0" />
-          <div className="flex-1 flex justify-between gap-1.5 sm:gap-4 px-1 sm:px-3">
+          <div key={`labels-${selectedRange}`} className="flex-1 flex justify-between gap-1.5 sm:gap-4 px-1 sm:px-3">
             {currentDataset.map((item, idx) => {
               const isHovered = hoveredBar?.index === idx;
               return (
                 <div
-                  key={item.label}
+                  key={`${selectedRange}-lbl-${item.label}-${idx}`}
                   className={`flex-1 text-center text-[11px] sm:text-xs font-bold transition-colors select-none ${
                     isHovered ? 'text-brand-text-main font-extrabold' : 'text-[#6b6661]'
                   }`}

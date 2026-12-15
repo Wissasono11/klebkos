@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopHeader } from './components/layout/TopHeader';
 import { ToastContainer } from './components/common/Toast';
@@ -20,6 +20,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { LoginPage } from './pages/LoginPage';
 
 export default function App() {
+  const mainRef = useRef(null);
   const activeTab = useUIStore((state) => state.activeTab);
   const addToast = useUIStore((state) => state.addToast);
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
@@ -89,6 +90,11 @@ export default function App() {
     }
   }, [isLoggedIn, currentPeriodId, loadRoomData, loadExpenses, loadIncomes]);
 
+  // Reset scroll ke atas saat pindah tab
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [activeTab]);
+
   // Route Guard: Tampilkan Form Login jika belum login atau jika tab aktif adalah login
   if (!isLoggedIn || activeTab === 'login') {
     return (
@@ -110,7 +116,7 @@ export default function App() {
         <TopHeader />
 
         {/* Scrollable Page Body */}
-        <main className="flex-1 overflow-y-auto px-4 lg:px-8 py-6 max-w-7xl w-full mx-auto space-y-6">
+        <main ref={mainRef} className="flex-1 overflow-y-auto px-4 lg:px-8 py-6 max-w-7xl w-full mx-auto space-y-6">
           {activeTab === 'dashboard' && <DashboardPage />}
           {activeTab === 'rooms' && <RoomsPage />}
           {activeTab === 'verification' && <VerificationPage />}

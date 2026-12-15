@@ -75,7 +75,9 @@ export const Sidebar = () => {
               </div>
             </div>
             <button
+              type="button"
               onClick={closeSidebar}
+              aria-label="Tutup menu"
               className="lg:hidden p-1 text-brand-text-muted hover:text-brand-text-main hover:bg-brand-surface-2 rounded-lg shrink-0"
             >
               <X className="w-5 h-5" />
@@ -135,7 +137,7 @@ export const Sidebar = () => {
           {isLoggedIn ? (
             <button
               onClick={() => {
-                logout('manual');
+                logout(false);
                 setActiveTab('login');
                 addToast('Berhasil logout dari sesi bendahara.', 'info');
               }}

@@ -39,23 +39,25 @@ export const EditExpenseModal = () => {
     setSelectedExpenseForEdit(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !amount) {
       addToast('Harap lengkapi judul dan nominal pengeluaran.', 'warning');
       return;
     }
 
-    updateExpense(expense.id, {
-      title,
-      category,
-      amount: Number(amount),
-      expense_date: expenseDate,
-      notes
-    });
-
-    addToast('Catatan pengeluaran berhasil diperbarui!', 'success');
-    handleClose();
+    try {
+      await updateExpense(expense.id, {
+        title,
+        category,
+        amount: Number(amount),
+        expense_date: expenseDate
+      });
+      addToast('Catatan pengeluaran berhasil diperbarui!', 'success');
+      handleClose();
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal memperbarui catatan pengeluaran.', 'error');
+    }
   };
 
   return (

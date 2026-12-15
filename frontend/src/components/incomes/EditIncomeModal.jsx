@@ -39,23 +39,26 @@ export const EditIncomeModal = () => {
     setSelectedIncomeForEdit(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !amount) {
       addToast('Harap lengkapi judul dan nominal pemasukan.', 'warning');
       return;
     }
 
-    updateIncome(income.id, {
-      title,
-      category,
-      amount: Number(amount),
-      income_date: incomeDate,
-      notes
-    });
-
-    addToast('Catatan pemasukan berhasil diperbarui!', 'success');
-    handleClose();
+    try {
+      await updateIncome(income.id, {
+        title,
+        category,
+        amount: Number(amount),
+        income_date: incomeDate,
+        notes
+      });
+      addToast('Catatan pemasukan berhasil diperbarui!', 'success');
+      handleClose();
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal memperbarui catatan pemasukan.', 'error');
+    }
   };
 
   return (

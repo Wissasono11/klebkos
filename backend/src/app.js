@@ -44,10 +44,7 @@ const allowedOrigins = [
 
 const isAllowedOrigin = (origin) => {
   if (!origin) return true;
-  // Local development (localhost / 127.0.0.1 pada port mana saja)
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
-  // Domain Vercel resmi proyek klebkos
-  if (/^https:\/\/(klebkos|klebengan)[a-zA-Z0-9-_]*\.vercel\.app$/.test(origin)) return true;
   if (allowedOrigins.includes(origin)) return true;
   if (process.env.NODE_ENV !== 'production' && process.env.ENVIRONMENT !== 'production') return true;
   return false;

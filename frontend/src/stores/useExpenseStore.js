@@ -111,29 +111,31 @@ export const useExpenseStore = create((set, get) => ({
   },
 
   updateExpense: async (id, updatedData) => {
+    const previous = get().expenses;
+    const payload = {
+      title: updatedData.title,
+      category: updatedData.category,
+      amount: updatedData.amount !== undefined ? Number(updatedData.amount) : undefined,
+      expense_date: updatedData.expense_date
+    };
+
     set((state) => ({
       expenses: state.expenses.map((e) =>
-        e.id === id
-          ? {
-              ...e,
-              ...updatedData,
-              amount: updatedData.amount !== undefined ? Number(updatedData.amount) : e.amount
-            }
-          : e
+        e.id === id ? { ...e, ...payload, amount: payload.amount ?? e.amount } : e
       )
     }));
 
     try {
-      await updateExpenseAPI(id, updatedData);
+      const res = await updateExpenseAPI(id, payload);
+      if (res?.data) {
+        set((state) => ({
+          expenses: state.expenses.map((e) => (e.id === id ? res.data : e))
+        }));
+      }
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal update pengeluaran di backend, mencoba direct Supabase:', err.message);
-      if (isSupabaseConfigured && supabase) {
-        try {
-          await supabase.from('expenses').update(updatedData).eq('id', id);
-          usePeriodStore.getState().loadPeriods();
-        } catch (_) {}
-      }
+      set({ expenses: previous });
+      throw err;
     }
   },
 

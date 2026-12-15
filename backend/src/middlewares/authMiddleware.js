@@ -27,8 +27,8 @@ export const requireAuth = async (req, res, next) => {
 
   const token = authHeader.split(' ')[1];
 
-  // Dukungan sesi demo bendahara bawaan aplikasi
-  if (token === 'demo-bendahara-token' || token === 'mock-token') {
+  // Hanya izinkan token demo di lingkungan non-produksi
+  if (!isProd && (token === 'demo-bendahara-token' || token === 'mock-token')) {
     req.user = { id: 'dev-bendahara', email: 'bendahara@kaskos.id', role: 'bendahara' };
     return next();
   }

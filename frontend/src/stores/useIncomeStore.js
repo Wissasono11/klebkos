@@ -99,6 +99,7 @@ export const useIncomeStore = create((set, get) => ({
   },
 
   updateIncome: async (id, updatedData) => {
+    const previous = get().incomes;
     set((state) => ({
       incomes: state.incomes.map((i) =>
         i.id === id
@@ -112,20 +113,18 @@ export const useIncomeStore = create((set, get) => ({
     }));
 
     try {
-      await updateIncomeAPI(id, updatedData);
+      const res = await updateIncomeAPI(id, updatedData);
+      if (res?.data) {
+        set((state) => ({
+          incomes: state.incomes.map((i) => (i.id === id ? res.data : i))
+        }));
+      }
       const activePeriodId = usePeriodStore.getState().currentPeriodId;
       await get().loadIncomes(activePeriodId);
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal update pemasukan di backend, mencoba direct Supabase:', err.message);
-      if (isSupabaseConfigured && supabase) {
-        try {
-          await supabase.from('incomes').update(updatedData).eq('id', id);
-          const activePeriodId = usePeriodStore.getState().currentPeriodId;
-          await get().loadIncomes(activePeriodId);
-          usePeriodStore.getState().loadPeriods();
-        } catch (_) {}
-      }
+      set({ incomes: previous });
+      throw err;
     }
   },
 

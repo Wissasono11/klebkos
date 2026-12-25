@@ -6,6 +6,12 @@
   body {
     @apply bg-brand-bg text-brand-text-main font-sans antialiased;
   }
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
 }
 
 .font-num {

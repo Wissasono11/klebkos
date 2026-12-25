@@ -2,6 +2,19 @@ import { create } from 'zustand';
 import { fetchPeriodsAPI, createPeriodAPI, deletePeriodAPI } from '../services/periodService';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 
+const pickDefaultPeriod = (list) => {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  const sorted = [...list].sort((a, b) => b.year_number - a.year_number || b.month_number - a.month_number);
+  return (
+    sorted.find((p) => p.month_number === m && p.year_number === y) ||
+    sorted.find((p) => !p.is_closed && (p.year_number < y || (p.year_number === y && p.month_number <= m))) ||
+    sorted.find((p) => !p.is_closed) ||
+    sorted[0]
+  );
+};
+
 const MONTH_NAMES = [
   '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -38,7 +51,7 @@ export const usePeriodStore = create((set, get) => ({
 
         if (!pErr && Array.isArray(dbPeriods) && dbPeriods.length > 0) {
           const currentValid = dbPeriods.some((p) => p.id === get().currentPeriodId);
-          const defaultPeriod = dbPeriods.find((p) => !p.is_closed) || dbPeriods[0];
+          const defaultPeriod = pickDefaultPeriod(dbPeriods);
 
           set({
             periods: dbPeriods,
@@ -59,12 +72,7 @@ export const usePeriodStore = create((set, get) => ({
       if (res && Array.isArray(res.data) && res.data.length > 0) {
         const fetchedPeriods = res.data;
         const currentValid = fetchedPeriods.some((p) => p.id === get().currentPeriodId);
-
-        // Pilih default: periode terbaru yang belum ditutup (urut year desc, month desc)
-        const sorted = [...fetchedPeriods].sort((a, b) =>
-          b.year_number - a.year_number || b.month_number - a.month_number
-        );
-        const defaultPeriod = sorted.find((p) => !p.is_closed) || sorted[0];
+        const defaultPeriod = pickDefaultPeriod(fetchedPeriods);
 
         set({
           periods: fetchedPeriods,

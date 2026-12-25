@@ -52,6 +52,7 @@ export const useIncomeStore = create((set, get) => ({
   },
 
   addIncome: async (incomeData) => {
+    const previous = get().incomes;
     const tempId = `inc-${Date.now()}`;
     const newIncome = {
       id: tempId,
@@ -67,7 +68,7 @@ export const useIncomeStore = create((set, get) => ({
 
     try {
       const res = await createIncomeAPI(newIncome);
-      if (res && res.data) {
+      if (res?.data) {
         set((state) => ({
           incomes: state.incomes.map((i) => (i.id === tempId ? res.data : i))
         }));
@@ -75,26 +76,8 @@ export const useIncomeStore = create((set, get) => ({
       await get().loadIncomes(newIncome.period_id);
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal menyimpan pemasukan manual ke backend, mencoba direct Supabase:', err.message);
-      if (isSupabaseConfigured && supabase) {
-        try {
-          const { data, error } = await supabase.from('incomes').insert({
-            period_id: newIncome.period_id,
-            title: newIncome.title,
-            category: newIncome.category,
-            amount: newIncome.amount,
-            income_date: newIncome.income_date,
-            notes: newIncome.notes
-          }).select().single();
-          if (!error && data) {
-            set((state) => ({
-              incomes: state.incomes.map((i) => (i.id === tempId ? data : i))
-            }));
-            await get().loadIncomes(newIncome.period_id);
-            usePeriodStore.getState().loadPeriods();
-          }
-        } catch (_) {}
-      }
+      set({ incomes: previous });
+      throw err;
     }
   },
 
@@ -140,15 +123,8 @@ export const useIncomeStore = create((set, get) => ({
       await get().loadIncomes(activePeriodId);
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal hapus pemasukan di backend, mencoba direct Supabase:', err.message);
-      if (isSupabaseConfigured && supabase) {
-        try {
-          await supabase.from('incomes').delete().eq('id', id);
-          const activePeriodId = usePeriodStore.getState().currentPeriodId;
-          await get().loadIncomes(activePeriodId);
-          usePeriodStore.getState().loadPeriods();
-        } catch (_) {}
-      }
+      set({ incomes: previous });
+      throw err;
     }
   }
 }));

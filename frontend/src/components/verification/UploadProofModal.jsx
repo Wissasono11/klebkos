@@ -58,37 +58,33 @@ export const UploadProofModal = () => {
       return;
     }
 
-    if (!selectedFile && !proofPreview) {
+    if (!selectedFile) {
       addToast('Silakan pilih foto struk atau screenshot bukti transfer terlebih dahulu.', 'warning');
       return;
     }
 
     setIsUploading(true);
-    let finalProofUrl = proofPreview || '';
-
     try {
-      if (selectedFile) {
-        finalProofUrl = await uploadPaymentProof(selectedFile, selectedRoomId);
-      }
-    } catch (uploadErr) {
-      console.warn('Storage upload error, menggunakan fallback preview:', uploadErr.message);
+      const finalProofUrl = await uploadPaymentProof(selectedFile, selectedRoomId);
+      await submitProof({
+        roomId: selectedRoomId,
+        periodId: currentPeriodId,
+        numberOfMonths: monthsCount,
+        proofUrl: finalProofUrl,
+        notes: notes || `Transfer struk oleh anak kos (${monthsCount} bulan)`
+      });
+
+      const chosenRoom = rooms.find((r) => r.id === selectedRoomId);
+      addToast(
+        `Bukti transfer Kamar ${chosenRoom?.room_number || ''} berhasil dikirim! Menunggu verifikasi Bendahara ⏳`,
+        'success'
+      );
+      handleClose();
+    } catch (err) {
+      addToast(err?.response?.data?.error || err?.message || 'Gagal mengunggah bukti transfer.', 'error');
+    } finally {
+      setIsUploading(false);
     }
-
-    await submitProof({
-      roomId: selectedRoomId,
-      periodId: currentPeriodId,
-      numberOfMonths: monthsCount,
-      proofUrl: finalProofUrl,
-      notes: notes || `Transfer struk oleh anak kos (${monthsCount} bulan)`
-    });
-
-    setIsUploading(false);
-    const chosenRoom = rooms.find((r) => r.id === selectedRoomId);
-    addToast(
-      `Bukti transfer Kamar ${chosenRoom?.room_number || ''} berhasil dikirim! Menunggu verifikasi Bendahara ⏳`,
-      'success'
-    );
-    handleClose();
   };
 
   return (

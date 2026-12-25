@@ -19,18 +19,22 @@ export const ProofApprovalModal = () => {
 
   const { payment, room } = activeLightboxProof;
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (!isLoggedIn) {
       addToast('Akses Terbatas: Hanya Bendahara yang dapat menyetujui bukti bayar.', 'warning');
       openLoginModal();
       return;
     }
-    approvePayment(payment.id);
-    addToast(`Bukti bayar Kamar ${room.room_number} disetujui. Status lunas.`, 'success');
-    closeLightboxProof();
+    try {
+      await approvePayment(payment.id);
+      addToast(`Bukti bayar Kamar ${room.room_number} disetujui. Status lunas.`, 'success');
+      closeLightboxProof();
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal menyetujui bukti bayar.', 'error');
+    }
   };
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (!isLoggedIn) {
       addToast('Akses Terbatas: Hanya Bendahara yang dapat menolak bukti bayar.', 'warning');
       openLoginModal();
@@ -38,9 +42,13 @@ export const ProofApprovalModal = () => {
     }
     const reason = window.prompt('Masukkan alasan penolakan:', 'Bukti transfer buram / nominal tidak sesuai');
     if (reason !== null) {
-      rejectPayment(payment.id, reason);
-      addToast('Pembayaran ditolak.', 'info');
-      closeLightboxProof();
+      try {
+        await rejectPayment(payment.id, reason);
+        addToast('Pembayaran ditolak.', 'info');
+        closeLightboxProof();
+      } catch (err) {
+        addToast(err?.response?.data?.error || 'Gagal menolak bukti bayar.', 'error');
+      }
     }
   };
 
@@ -49,7 +57,12 @@ export const ProofApprovalModal = () => {
       {/* Background click to dismiss */}
       <div className="absolute inset-0" onClick={closeLightboxProof} />
 
-      <div className="relative bg-white border border-brand-border rounded-bento max-w-2xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90vh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Verifikasi Struk Kamar ${room.room_number}`}
+        className="relative bg-white border border-brand-border rounded-bento max-w-2xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90vh]"
+      >
         {/* Header */}
         <div className="p-4 border-b border-brand-border flex items-center justify-between bg-brand-surface-2/40">
           <div>
@@ -61,7 +74,9 @@ export const ProofApprovalModal = () => {
             </p>
           </div>
           <button
+            type="button"
             onClick={closeLightboxProof}
+            aria-label="Tutup modal verifikasi"
             className="p-1.5 text-brand-text-muted hover:text-brand-text-main hover:bg-white rounded-lg transition-colors"
           >
             <X className="w-5 h-5" />

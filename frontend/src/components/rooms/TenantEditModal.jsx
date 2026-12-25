@@ -38,16 +38,20 @@ export const TenantEditModal = () => {
     setPhoneNumber(formatted);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanPhone = formatPhoneNumber(phoneNumber);
-    updateTenant(room.id, {
-      tenant_name: tenantName?.trim() || '',
-      phone_number: cleanPhone,
-      is_occupied: isOccupied
-    });
-    addToast(`Data Kamar ${room.room_number} berhasil diperbarui!`, 'success');
-    handleClose();
+    try {
+      await updateTenant(room.id, {
+        tenant_name: tenantName?.trim() || '',
+        phone_number: cleanPhone,
+        is_occupied: isOccupied
+      });
+      addToast(`Data Kamar ${room.room_number} berhasil diperbarui!`, 'success');
+      handleClose();
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal memperbarui data kamar.', 'error');
+    }
   };
 
   return (

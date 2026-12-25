@@ -28,28 +28,30 @@ export const AddIncomeModal = () => {
     'Lain-lain'
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !amount) {
       addToast('Harap lengkapi judul dan nominal pemasukan.', 'warning');
       return;
     }
 
-    addIncome({
-      period_id: currentPeriodId,
-      title,
-      category,
-      amount: Number(amount),
-      income_date: incomeDate,
-      notes
-    });
-
-    addToast('Pemasukan kas baru berhasil dicatat!', 'success');
-    closeAddIncomeModal();
-    // Reset form
-    setTitle('');
-    setAmount('');
-    setNotes('');
+    try {
+      await addIncome({
+        period_id: currentPeriodId,
+        title,
+        category,
+        amount: Number(amount),
+        income_date: incomeDate,
+        notes
+      });
+      addToast('Pemasukan kas baru berhasil dicatat!', 'success');
+      closeAddIncomeModal();
+      setTitle('');
+      setAmount('');
+      setNotes('');
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal mencatat pemasukan.', 'error');
+    }
   };
 
   return (

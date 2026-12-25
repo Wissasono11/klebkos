@@ -16,7 +16,6 @@ export const AddExpenseModal = () => {
   const [category, setCategory] = useState('Bulanan');
   const [amount, setAmount] = useState('');
   const [expenseDate, setExpenseDate] = useState(new Date().toISOString().split('T')[0]);
-  const [notes, setNotes] = useState('');
 
   if (!isAddExpenseModalOpen) return null;
 
@@ -28,28 +27,28 @@ export const AddExpenseModal = () => {
     'Lain-lain'
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !amount) {
       addToast('Harap lengkapi judul dan nominal pengeluaran.', 'warning');
       return;
     }
 
-    addExpense({
-      period_id: currentPeriodId,
-      title,
-      category,
-      amount: Number(amount),
-      expense_date: expenseDate,
-      notes
-    });
-
-    addToast('Pengeluaran baru berhasil dicatat!', 'success');
-    closeAddExpenseModal();
-    // Reset form
-    setTitle('');
-    setAmount('');
-    setNotes('');
+    try {
+      await addExpense({
+        period_id: currentPeriodId,
+        title,
+        category,
+        amount: Number(amount),
+        expense_date: expenseDate
+      });
+      addToast('Pengeluaran baru berhasil dicatat!', 'success');
+      closeAddExpenseModal();
+      setTitle('');
+      setAmount('');
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal mencatat pengeluaran.', 'error');
+    }
   };
 
   return (
@@ -120,19 +119,6 @@ export const AddExpenseModal = () => {
             value={expenseDate}
             onChange={(e) => setExpenseDate(e.target.value)}
             className="w-full text-xs bg-brand-surface-2 border border-brand-border rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 font-num"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-brand-text-main mb-1">
-            Catatan Tambahan (Opsional)
-          </label>
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Kuitansi terlampir di lemari bendahara"
-            className="w-full text-xs bg-brand-surface-2 border border-brand-border rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
           />
         </div>
 

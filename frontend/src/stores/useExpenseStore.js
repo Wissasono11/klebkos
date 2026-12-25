@@ -57,6 +57,7 @@ export const useExpenseStore = create((set, get) => ({
   },
 
   addExpense: async (expenseData) => {
+    const previous = get().expenses;
     const tempId = `exp-${Date.now()}`;
     const newExpense = {
       id: tempId,
@@ -64,49 +65,22 @@ export const useExpenseStore = create((set, get) => ({
       title: expenseData.title,
       category: expenseData.category || 'Lain-lain',
       amount: Number(expenseData.amount) || 0,
-      expense_date: expenseData.expense_date || new Date().toISOString().split('T')[0],
-      notes: expenseData.notes || ''
+      expense_date: expenseData.expense_date || new Date().toISOString().split('T')[0]
     };
 
     set((state) => ({ expenses: [newExpense, ...state.expenses] }));
 
     try {
       const res = await createExpenseAPI(newExpense);
-      if (res && res.data) {
+      if (res?.data) {
         set((state) => ({
           expenses: state.expenses.map((e) => (e.id === tempId ? res.data : e))
         }));
       }
       usePeriodStore.getState().loadPeriods();
-      return;
     } catch (err) {
-      console.warn('Gagal menyimpan pengeluaran ke backend, mencoba direct Supabase:', err.message);
-      if (isSupabaseConfigured && supabase) {
-        try {
-          const { data: saved, error } = await supabase
-            .from('expenses')
-            .insert({
-              period_id: newExpense.period_id,
-              title: newExpense.title,
-              category: newExpense.category,
-              amount: newExpense.amount,
-              expense_date: newExpense.expense_date,
-              notes: newExpense.notes
-            })
-            .select()
-            .single();
-
-          if (!error && saved) {
-            set((state) => ({
-              expenses: state.expenses.map((e) => (e.id === tempId ? saved : e))
-            }));
-            usePeriodStore.getState().loadPeriods();
-            return;
-          }
-        } catch (dbErr) {
-          console.error('Direct Supabase insert expense error:', dbErr.message);
-        }
-      }
+      set({ expenses: previous });
+      throw err;
     }
   },
 
@@ -149,15 +123,8 @@ export const useExpenseStore = create((set, get) => ({
       await deleteExpenseAPI(id);
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal hapus pengeluaran di backend, mencoba direct Supabase:', err.message);
-      if (isSupabaseConfigured && supabase) {
-        try {
-          await supabase.from('expenses').delete().eq('id', id);
-          usePeriodStore.getState().loadPeriods();
-          return;
-        } catch (_) {}
-      }
       set({ expenses: previous });
+      throw err;
     }
   }
 }));

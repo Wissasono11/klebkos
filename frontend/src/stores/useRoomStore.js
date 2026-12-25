@@ -267,7 +267,8 @@ export const useRoomStore = create((set, get) => ({
         notes
       });
     } catch (err) {
-      console.warn('Gagal submit bukti ke backend:', err.message);
+      set({ payments });
+      throw err;
     }
   },
 
@@ -294,7 +295,8 @@ export const useRoomStore = create((set, get) => ({
       await approveProofAPI(paymentId);
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal approve bukti di backend:', err.message);
+      set({ payments });
+      throw err;
     }
   },
 
@@ -318,7 +320,8 @@ export const useRoomStore = create((set, get) => ({
     try {
       await rejectProofAPI(paymentId, reason);
     } catch (err) {
-      console.warn('Gagal reject bukti di backend:', err.message);
+      set({ payments });
+      throw err;
     }
   },
 
@@ -341,7 +344,8 @@ export const useRoomStore = create((set, get) => ({
     try {
       await updateTenantAPI(roomId, { tenant_name, phone_number, is_occupied });
     } catch (err) {
-      console.warn('Gagal update tenant di backend:', err.message);
+      set({ rooms });
+      throw err;
     }
   }
 }));

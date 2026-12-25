@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Modal } from './Modal';
 import { usePeriodStore } from '../../stores/usePeriodStore';
 import { useRoomStore } from '../../stores/useRoomStore';
@@ -22,7 +22,7 @@ export const WARekapModal = () => {
   const incomes = useIncomeStore((state) => state.incomes);
 
   const [activeTab, setActiveTab] = useState('full'); // 'full' | 'paid_only'
-  const [customText, setCustomText] = useState('');
+  const [editedText, setEditedText] = useState(null);
   const [isCopied, setIsCopied] = useState(false);
 
   // Filter active data
@@ -36,38 +36,25 @@ export const WARekapModal = () => {
   const paidCount = activePayments.filter((p) => p.is_paid).length;
   const occupiedCount = activeRooms.filter((r) => r.is_occupied).length;
 
-  // Generate initial messages
-  const getFullTemplate = () => {
-    return generateGroupWARekap({
-      periodName: currentPeriod?.period_name || 'Bulan Ini',
-      startingBalance: currentPeriod?.starting_balance || 0,
-      payments: activePayments,
-      rooms: activeRooms,
-      expenses: activeExpenses,
-      incomes: activeIncomes,
-      deadlineDate: currentPeriod?.deadline_date || '2026-09-19'
-    });
-  };
+  const templateText = activeTab === 'full'
+    ? generateGroupWARekap({
+        periodName: currentPeriod?.period_name || 'Bulan Ini',
+        startingBalance: currentPeriod?.starting_balance || 0,
+        payments: activePayments,
+        rooms: activeRooms,
+        expenses: activeExpenses,
+        incomes: activeIncomes,
+        deadlineDate: currentPeriod?.deadline_date || '2026-09-19'
+      })
+    : generatePaidOnlyWARekap({
+        periodName: currentPeriod?.period_name || 'Bulan Ini',
+        payments: activePayments,
+        rooms: activeRooms,
+        deadlineDate: currentPeriod?.deadline_date || '2026-09-19'
+      });
 
-  const getPaidOnlyTemplate = () => {
-    return generatePaidOnlyWARekap({
-      periodName: currentPeriod?.period_name || 'Bulan Ini',
-      payments: activePayments,
-      rooms: activeRooms,
-      deadlineDate: currentPeriod?.deadline_date || '2026-09-19'
-    });
-  };
-
-  // Sync customText when tab changes or modal opens
-  useEffect(() => {
-    if (isWARekapModalOpen) {
-      if (activeTab === 'full') {
-        setCustomText(getFullTemplate());
-      } else {
-        setCustomText(getPaidOnlyTemplate());
-      }
-    }
-  }, [isWARekapModalOpen, activeTab, currentPeriodId, payments, rooms, expenses, incomes]);
+  const customText = editedText !== null ? editedText : templateText;
+  const setCustomText = (val) => setEditedText(val);
 
   if (!isWARekapModalOpen) return null;
 
@@ -82,15 +69,11 @@ export const WARekapModal = () => {
 
   const handleOpenWhatsApp = () => {
     const encoded = encodeURIComponent(customText);
-    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleReset = () => {
-    if (activeTab === 'full') {
-      setCustomText(getFullTemplate());
-    } else {
-      setCustomText(getPaidOnlyTemplate());
-    }
+    setEditedText(null);
     addToast('Teks dikembalikan ke template awal.', 'info');
   };
 
@@ -108,7 +91,10 @@ export const WARekapModal = () => {
           <div className="flex items-center gap-1.5 p-1 bg-brand-surface-2 rounded-xl border border-brand-border">
             <button
               type="button"
-              onClick={() => setActiveTab('full')}
+              onClick={() => {
+                setActiveTab('full');
+                setEditedText(null);
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'full'
                   ? 'bg-white text-brand-text-main shadow-xs'
@@ -119,7 +105,10 @@ export const WARekapModal = () => {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('paid_only')}
+              onClick={() => {
+                setActiveTab('paid_only');
+                setEditedText(null);
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'paid_only'
                   ? 'bg-emerald-600 text-white shadow-xs'

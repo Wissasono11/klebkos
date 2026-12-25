@@ -32,16 +32,17 @@ export const supabase = isSupabaseConfigured
  */
 export async function uploadPaymentProof(file, roomId = 'room') {
   if (!file) throw new Error('File bukti transfer wajib disertakan.');
+  if (!file.type.startsWith('image/')) throw new Error('File harus berupa gambar (JPG/PNG/WebP).');
+  if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran file maksimal 5 MB.');
 
   if (!isSupabaseConfigured || !supabase) {
-    console.warn('Supabase belum terkonfigurasi, menggunakan fallback URL lokal.');
-    return URL.createObjectURL(file);
+    throw new Error('Konfigurasi storage Supabase belum tersedia.');
   }
 
   const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const filePath = `receipts/${roomId}_${Date.now()}_${cleanName}`;
 
-  const { data, error } = await supabase.storage
+  const { error } = await supabase.storage
     .from('payment-proofs')
     .upload(filePath, file, {
       cacheControl: '3600',

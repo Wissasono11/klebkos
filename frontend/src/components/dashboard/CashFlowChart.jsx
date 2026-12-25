@@ -157,6 +157,7 @@ export const CashFlowChart = () => {
                   setHoveredBar(null);
                   setSelectedRange(e.target.value);
                 }}
+                style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                 className="appearance-none [&::-ms-expand]:hidden bg-brand-surface-2 border border-brand-border text-brand-text-main text-xs font-bold rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer hover:bg-brand-surface transition-colors"
               >
                 <option value="bulan_ini">Bulan Ini</option>

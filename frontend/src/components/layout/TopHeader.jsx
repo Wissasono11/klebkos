@@ -103,6 +103,7 @@ export const TopHeader = () => {
             <select
               value={currentPeriodId || ''}
               onChange={(e) => setCurrentPeriodId(e.target.value)}
+              style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
               className="w-full appearance-none [&::-ms-expand]:hidden bg-white border border-brand-border text-brand-text-main text-xs font-bold rounded-xl pl-7 sm:pl-9 pr-6 sm:pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 shadow-2xs cursor-pointer hover:border-brand-border-strong transition-colors truncate"
             >
               {periods.length === 0 ? (

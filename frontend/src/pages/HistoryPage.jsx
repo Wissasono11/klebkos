@@ -120,10 +120,7 @@ export const HistoryPage = () => {
 
   // Export to PDF / Print view
   const handleExportPDF = () => {
-    addToast('Membuka dialog cetak laporan kas PDF.', 'info');
-    setTimeout(() => {
-      window.print();
-    }, 500);
+    window.print();
   };
 
   const pageRef = useRef(null);
@@ -173,7 +170,7 @@ export const HistoryPage = () => {
       </div>
 
       {/* Period Timeline Pills */}
-      <div className="history-section bg-white border border-brand-border rounded-bento p-4 shadow-sm flex flex-wrap items-center gap-2">
+      <div className="history-section no-print bg-white border border-brand-border rounded-bento p-4 shadow-sm flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-brand-text-muted px-2 flex items-center gap-1.5">
           <Calendar className="w-4 h-4 text-brand-primary" />
           <span>Periode:</span>
@@ -208,9 +205,6 @@ export const HistoryPage = () => {
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs font-extrabold font-num text-brand-primary bg-brand-primary-subtle px-3 py-1 rounded-full whitespace-nowrap">
-              KlebKos v5.0
-            </span>
             {periods.length > 1 && (
               <button
                 type="button"

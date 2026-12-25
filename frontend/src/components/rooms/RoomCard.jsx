@@ -52,7 +52,7 @@ export const RoomCard = ({ room }) => {
     containerStyle = 'bg-amber-50/30 border-amber-300/80 ring-2 ring-amber-400/15';
   }
 
-  const handleToggle = () => {
+  const handleToggle = async () => {
     if (!isLoggedIn) {
       addToast('Akses Terbatas: Masuk sebagai Bendahara untuk mengubah status pembayaran.', 'warning');
       openLoginModal();
@@ -62,11 +62,15 @@ export const RoomCard = ({ room }) => {
       addToast('Kamar kosong belum dapat dicatat pembayarannya.', 'info');
       return;
     }
-    const nextState = toggleRoomPayment(room.id, currentPeriodId);
-    if (nextState) {
-      addToast(`Kamar ${room.room_number} berhasil ditandai lunas.`, 'success');
-    } else {
-      addToast(`Status Kamar ${room.room_number} diubah menjadi belum lunas.`, 'info');
+    try {
+      const nextState = await toggleRoomPayment(room.id, currentPeriodId);
+      if (nextState) {
+        addToast(`Kamar ${room.room_number} berhasil ditandai lunas.`, 'success');
+      } else {
+        addToast(`Status Kamar ${room.room_number} diubah menjadi belum lunas.`, 'info');
+      }
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal memperbarui status pembayaran kamar.', 'error');
     }
   };
 

@@ -130,6 +130,7 @@ export const useRoomStore = create((set, get) => ({
   toggleRoomPayment: async (roomId, periodId) => {
     const activePid = periodId || usePeriodStore.getState().currentPeriodId;
     const { payments } = get();
+    const previous = payments;
     const existing = payments.find((p) => p.room_id === roomId && p.period_id === activePid);
     const nextPaid = existing ? !existing.is_paid : true;
 
@@ -141,6 +142,7 @@ export const useRoomStore = create((set, get) => ({
                 ...p,
                 is_paid: nextPaid,
                 status: nextPaid ? 'paid' : 'unpaid',
+                paid_amount: nextPaid ? (Number(p.paid_amount) || 50000) : 0,
                 paid_at: nextPaid ? new Date().toISOString() : null,
                 advance_months: nextPaid ? 1 : 0
               }
@@ -166,7 +168,8 @@ export const useRoomStore = create((set, get) => ({
       await updatePaymentStatusAPI(roomId, activePid, nextPaid);
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal sinkronisasi status pembayaran ke backend:', err.message);
+      set({ payments: previous });
+      throw err;
     }
 
     return nextPaid;
@@ -175,6 +178,7 @@ export const useRoomStore = create((set, get) => ({
   // Multi-Month / Advance Payment Feature
   payMultiMonths: async (roomId, currentPeriodId, numberOfMonths = 2) => {
     const { rooms, payments } = get();
+    const previous = payments;
     const room = rooms.find((r) => r.id === roomId);
     if (!room) return;
 
@@ -222,7 +226,8 @@ export const useRoomStore = create((set, get) => ({
       });
       usePeriodStore.getState().loadPeriods();
     } catch (err) {
-      console.warn('Gagal advance payment ke backend:', err.message);
+      set({ payments: previous });
+      throw err;
     }
   },
 

@@ -26,14 +26,18 @@ export const AdvancePaymentModal = () => {
     setSelectedRoomForAdvance(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    payMultiMonths(room.id, currentPeriodId, monthsCount);
-    addToast(
-      `Kamar ${room.room_number} berhasil dilunaskan untuk ${monthsCount} bulan.`,
-      'success'
-    );
-    handleClose();
+    try {
+      await payMultiMonths(room.id, currentPeriodId, monthsCount);
+      addToast(
+        `Kamar ${room.room_number} berhasil dilunaskan untuk ${monthsCount} bulan.`,
+        'success'
+      );
+      handleClose();
+    } catch (err) {
+      addToast(err?.response?.data?.error || 'Gagal memproses pembayaran dimuka.', 'error');
+    }
   };
 
   return (

@@ -23,7 +23,9 @@ export const usePeriodStore = create((set, get) => ({
   },
 
   loadPeriods: async (retryCount = 0) => {
-    set({ isLoading: true, error: null });
+    if (get().periods.length === 0) {
+      set({ isLoading: true, error: null });
+    }
 
     const fallbackDirectSupabase = async () => {
       if (!isSupabaseConfigured || !supabase) return false;
